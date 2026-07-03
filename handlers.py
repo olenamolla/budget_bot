@@ -7,7 +7,7 @@ from telegram.ext import ContextTypes
 from sheets import (
     _money,
     add_transaction, get_transactions,
-    get_budget, set_budget_item,
+    get_budget, set_budget_item, delete_budget_item,
     get_recurring, add_recurring, delete_recurring,
     get_savings_balance, get_savings_log, update_savings,
     get_cards, upsert_card,
@@ -100,7 +100,7 @@ async def cmd_budget(update: Update, context: ContextTypes.DEFAULT_TYPE):
         icon = "🚨" if pct >= 100 else ("⚠️" if pct >= 80 else "✅")
         lines.append(f"{icon} *{cat}*: `{_money(spent)}` / `{_money(alloc)}` ({pct:.0f}%)")
 
-    lines.append("\nChange with: `/set_budget food 25000`")
+    lines.append("\nChange: `/set_budget food 25000` — Remove: `/del_budget dining out`")
     await update.message.reply_text("\n".join(lines), parse_mode="Markdown")
 
 
@@ -121,6 +121,19 @@ async def cmd_set_budget(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         f"✅ Budget for *{category}*: `{_money(amount)}`", parse_mode="Markdown"
     )
+
+
+async def cmd_del_budget(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not allowed(update):
+        return
+    if not context.args:
+        await update.message.reply_text("Usage: `/del_budget dining out`", parse_mode="Markdown")
+        return
+    category = " ".join(context.args).lower()
+    if delete_budget_item(category):
+        await update.message.reply_text(f"✅ Removed budget category *{category}*", parse_mode="Markdown")
+    else:
+        await update.message.reply_text(f"❌ Category '{category}' not found", parse_mode="Markdown")
 
 
 # ─── RECURRING PAYMENTS ───────────────────────────────────────────────────────

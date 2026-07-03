@@ -122,6 +122,16 @@ def set_budget_item(category, amount):
     ws.append_row([category, amount, _today()])
 
 
+def delete_budget_item(category):
+    ws = get_sheet().worksheet("Budget")
+    rows = ws.get_all_records()
+    for i, r in enumerate(rows, start=2):
+        if r["Category"].lower() == category.lower():
+            ws.delete_rows(i)
+            return True
+    return False
+
+
 # ─── RECURRING ────────────────────────────────────────────────────────────────
 
 def get_recurring():
